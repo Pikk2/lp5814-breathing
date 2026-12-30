@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LP5562 · 브리딩 실험실</title>
+<style>
+:root{color-scheme:light;--ink:#17343b;--muted:#526c73;--line:#d9e5e5;--teal:#087f79}*{box-sizing:border-box}body{margin:0;background:#edf3f2;color:var(--ink);font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;font-size:14px;line-height:1.55}main{max-width:1200px;margin:auto;padding:32px}header{display:flex;justify-content:space-between;gap:25px;align-items:center;margin-bottom:24px}h1{font-size:36px;letter-spacing:-1.6px;margin:5px 0}h2{font-size:19px;margin:0 0 15px}h3{font-size:15px;margin:18px 0 8px}p{margin:8px 0}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 16px;cursor:pointer;color:var(--ink)}button:hover{border-color:var(--teal)}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--teal);color:white;border-color:var(--teal)}.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--teal)}.badge{border:1px solid #a9c9c4;padding:7px 12px;border-radius:30px;white-space:nowrap;font-size:12px}.muted{color:var(--muted);font-size:12px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar span{margin-right:5px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.channel{border-top:3px solid var(--channel);background:#f6f9f9;border-radius:8px;padding:12px}.channel b{font-size:17px}label{display:block;font-size:12px;color:var(--muted)}input,select{display:block;width:100%;min-width:0;border:1px solid #c6d7d8;border-radius:7px;padding:8px;background:#fff;color:var(--ink);margin:4px 0 8px}input:disabled{background:#edf0f0;color:#8b999c}input:focus,select:focus{outline:2px solid #60b7ae;outline-offset:1px}.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.note{padding:12px 14px;background:#f0f7f5;border-left:3px solid #62a69b;font-size:12px;border-radius:4px}.error{background:#fff0ec;color:#9e351e;border:1px solid #e9b5a9;padding:16px;border-radius:12px;margin-bottom:18px}.stage{background:#e9eeee;color:var(--ink);border-radius:14px;padding:22px;margin-top:16px}.stage-head{display:flex;justify-content:space-between;gap:15px}.stage .muted{color:var(--muted)}.lamps{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:24px 0 14px;gap:12px}.lamp{width:64px;height:64px;border-radius:50%;margin:0 auto 16px;background:var(--channel)}.value{color:var(--muted);font-size:12px;margin-top:6px;min-height:20px}.seek{margin:20px 0 0;accent-color:var(--teal)}.result{border:1px solid var(--line);padding:14px;border-radius:10px}.result strong{display:block;font-size:23px;letter-spacing:-.5px;margin:8px 0}.result small{font-size:11px;font-weight:400}.result p{font-size:12px}.legend{display:flex;gap:18px;justify-content:flex-end;font-size:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.chart{width:100%;height:auto;display:block;margin-top:6px}.chart text{font-size:11px;fill:#536e76;font-family:system-ui,sans-serif}.codegrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f2f6f6;padding:13px;border-radius:8px;margin:9px 0}.program{margin-bottom:14px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pass{color:#087c64;font-weight:700}footer{color:#526c73;font-size:12px;padding:5px 4px 24px}a{color:#087f79;overflow-wrap:anywhere}details{margin-top:12px}summary{cursor:pointer;font-weight:700}[hidden]{display:none!important}@media(max-width:800px){main{padding:18px}.fields,.grid{grid-template-columns:repeat(2,1fr)}.codegrid,.checks{grid-template-columns:1fr}header{align-items:flex-start}.badge{display:none}h1{font-size:29px}.lamp{width:48px;height:48px}.lamps{gap:6px}.value{font-size:10px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.hexgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}textarea{display:block;width:100%;border:1px solid #c6d7d8;border-radius:7px;padding:8px;margin:4px 0 8px;color:var(--ink);background:#fff;resize:vertical;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}@media(max-width:800px){.hexgrid{grid-template-columns:1fr}}.mix{display:flex;align-items:center;gap:20px;margin-bottom:20px}.mixlamp{width:96px;height:96px;border-radius:50%;flex:none}.cyclegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.loop{display:flex;align-items:center;gap:6px}.loop input{width:auto;margin:0}@media(max-width:800px){.cyclegrid{grid-template-columns:repeat(2,1fr)}}</style></head><body><main>
+<header><div><div class="eyebrow">ENGINEERING NOTE</div><h1>LP5562 브리딩 실험실</h1><p class="muted">전류와 타이밍을 조절하고, 실제 엔진 명령까지 확인하세요.</p></div><div class="badge">오프라인 단일 HTML · TI Rev. B 기준</div></header>
+<section class="card" id="controls">
+<h2>01 · 설정</h2><div class="toolbar"><span class="muted">바로 시작</span><button id="tuned" class="primary">내 튜닝값 · R 24.5 mA / G 7.7 mA</button><button data-preset="0">1초 브리딩</button><button data-preset="1">문서 프로그램</button><button data-preset="2">5단계 · 3회</button></div>
+<h3>채널별 전류와 PWM</h3><div class="grid">
+<div class="channel" style="--channel:#ff6b81"><b>R · 빨강</b><label>전류 (mA)<input id="i0" data-label="R 전류: 0~25.5 mA, 0.1 mA 단위" type="number" min="0" max="25.5" step="0.1"></label><label>최소 PWM<input id="lo0" data-label="R 최소 PWM: 0~254 정수" type="number" min="0" max="254" step="1"></label><label>최대 PWM<input id="hi0" data-label="R 최대 PWM: 1~255 정수" type="number" min="1" max="255" step="1"></label></div>
+<div class="channel" style="--channel:#49dbab"><b>G · 초록</b><label>전류 (mA)<input id="i1" data-label="G 전류: 0~25.5 mA, 0.1 mA 단위" type="number" min="0" max="25.5" step="0.1"></label><label>최소 PWM<input id="lo1" data-label="G 최소 PWM: 0~254 정수" type="number" min="0" max="254" step="1"></label><label>최대 PWM<input id="hi1" data-label="G 최대 PWM: 1~255 정수" type="number" min="1" max="255" step="1"></label></div>
+<div class="channel" style="--channel:#6aa9ff"><b>B · 파랑</b><label>전류 (mA)<input id="i2" data-label="B 전류: 0~25.5 mA, 0.1 mA 단위" type="number" min="0" max="25.5" step="0.1"></label><label>최소 PWM<input id="lo2" data-label="B 최소 PWM: 0~254 정수" type="number" min="0" max="254" step="1"></label><label>최대 PWM<input id="hi2" data-label="B 최대 PWM: 1~255 정수" type="number" min="1" max="255" step="1"></label></div>
+<div class="channel" style="--channel:#e5d8b3"><b>W · 흰색</b><label>전류 (mA)<input id="i3" data-label="W 전류: 0~25.5 mA, 0.1 mA 단위" type="number" min="0" max="25.5" step="0.1"></label><label>최소 PWM<input id="lo3" data-label="W 최소 PWM: 0~254 정수" type="number" min="0" max="254" step="1"></label><label>최대 PWM<input id="hi3" data-label="W 최대 PWM: 1~255 정수" type="number" min="1" max="255" step="1"></label></div>
+</div><p class="muted">전류: 0~25.5 mA, 0.1 mA 단위. PWM: 8비트, 0~255. 동일한 파형은 전류가 달라도 엔진을 공유합니다.</p>
+<div id="hexBox" hidden><h3>엔진 코드 · hex 바이트 (엔진당 최대 32바이트)</h3><div class="hexgrid">
+<label>엔진 1 → R<textarea id="hex0" rows="5" spellcheck="false"></textarea></label>
+<label>엔진 2 → G<textarea id="hex1" rows="5" spellcheck="false"></textarea></label>
+<label>엔진 3 → B<textarea id="hex2" rows="5" spellcheck="false"></textarea></label>
+</div><p class="muted">이 방식에서는 PWM과 시간이 코드로 정해집니다. 위의 전류 값과 밝기 조절·PWM 주파수만 따로 적용됩니다. W는 엔진에 연결하지 않고 직접 PWM 0(꺼짐)으로 둡니다. 한 명령에 트리거 보내기와 기다리기가 같이 있으면 먼저 보내고 기다리는 것으로 계산합니다(순서는 데이터시트에 없음).</p></div>
+<h3>공통 타이밍 · 모든 시간은 ms</h3><div class="fields">
+<label>설정 방식<select id="mode"><option value="target">목표 시간 → 가까운 설정</option><option value="manual">칩 설정 직접 입력</option><option value="hex">엔진 코드(hex) 직접 입력</option></select></label>
+<label>프리스케일 P<select id="prescale" data-label="프리스케일"><option value="0">0 · 0.48828125 ms</option><option value="1">1 · 15.625 ms</option></select></label>
+<label>스텝 시간 코드 S (1~63)<input id="step" data-label="스텝 시간 코드: 1~63 정수" type="number" min="1" max="63" step="1"></label>
+<label>램프 증가량 상한 (1~127)<input id="inc" data-label="램프 증가량: 1~127 정수, 0은 대기" type="number" min="1" max="127" step="1"></label>
+<label>밝아짐 목표 (0~300000)<input id="up" data-label="밝아짐 목표: 0~300000 ms" type="number" min="0" max="300000" step="any"></label>
+<label>최대 밝기 유지 (0~60000)<input id="hold" data-label="최대 유지: 0~60000 ms" type="number" min="0" max="60000" step="any"></label>
+<label>어두워짐 목표 (0~300000)<input id="down" data-label="어두워짐 목표: 0~300000 ms" type="number" min="0" max="300000" step="any"></label>
+<label>꺼짐 / 최소 유지 (0~60000)<input id="off" data-label="최소 유지: 0~60000 ms" type="number" min="0" max="60000" step="any"></label>
+<label>전체 재생 횟수 (0=무한)<input id="repeat" data-label="재생 횟수: 0~64 정수" type="number" min="0" max="64" step="1"></label>
+<label>밝기 조절<select id="curve"><option value="linear">선형 · LOG_EN=0</option><option value="log">로그 · LOG_EN=1</option></select></label>
+<label>PWM 주파수<select id="freq"><option value="256">256 Hz</option><option value="558">558 Hz</option></select></label>
+</div><div class="note">증가량은 한 번에 바뀌는 PWM 크기가 아닙니다. 한 스텝마다 ±1이며, 명령당 단계 수는 증가량+1입니다. 0은 대기 전용이므로 램프 입력에서 제외합니다. 긴 램프는 자동 분할하고 마지막 명령의 증가량은 줄입니다. 목표 모드는 상승·하강 각각 126가지 P/S 조합을 비교합니다. 유지 시간은 가장 가까운 0.48828125 ms로 반올림합니다. 시간·횟수 입력 상한은 이 도구의 지원 범위입니다.</div>
+<p class="muted">반복 횟수는 도구의 해석입니다. 전체 N회 = 첫 실행 + N−1회 분기로 계산합니다. 문서는 loop count를 “The number of loops to be done”으로 설명하며, 이 해석은 실물 확인이 필요합니다.</p>
+</section>
+<div id="error" class="error" role="alert" hidden></div><div id="output">
+<section class="card"><div class="toolbar"><h2 style="margin:0;flex:1">02 · 미리보기</h2><label id="loopBox" class="loop" hidden><input id="loop" type="checkbox">계속 반복</label><button id="play" class="primary">재생</button><button id="reset">처음으로</button></div>
+<div class="stage"><div id="mixBox" class="mix" hidden><div id="mix" class="mixlamp"></div><div><b>RGB 합친 색</b><div id="mixText" class="value"></div></div></div><div class="stage-head"><span id="summary"></span><span id="time">0 s</span></div><div class="lamps">
+<div><div id="lamp0" class="lamp" style="--channel:#ff6b81"></div><b>R</b><div id="value0" class="value"></div></div>
+<div><div id="lamp1" class="lamp" style="--channel:#49dbab"></div><b>G</b><div id="value1" class="value"></div></div>
+<div><div id="lamp2" class="lamp" style="--channel:#6aa9ff"></div><b>B</b><div id="value2" class="value"></div></div>
+<div><div id="lamp3" class="lamp" style="--channel:#e5d8b3"></div><b>W</b><div id="value3" class="value"></div></div>
+</div><label class="muted"><span id="seekLabel">첫 시간창에서 위치 이동 · 초기 미리보기 25%</span><input id="seek" class="seek" type="range" min="0" max="100" step="0.01" value="25"></label><p class="muted">LED 밝기는 눈으로 보는 근사 표현이며 실제 광량과 다를 수 있습니다. PWM 스위칭 자체의 깜빡임은 재현하지 않습니다.</p><p id="dutyNote" class="muted" hidden>로그: 그림 15에서 읽은 근사값, 코드별 정확한 표는 문서에 없음. 채널 전류 표시는 이 근사 듀티로 계산합니다.</p></div><p id="lowNote" class="muted"></p><div id="cycleBox" hidden><h3>한 사이클 측정 · 켜지는 순간부터 다음에 켜지기 직전까지</h3><div id="cycle" class="cyclegrid"></div><p id="cycleNote" class="muted"></p></div></section>
+<section class="card"><h2>03 · 시간과 파형</h2><div id="timing" class="grid"></div>
+<p id="periodNote" class="muted">주기 = 상승 + 최대 유지 + 하강 + 최소 유지 + 제어 명령 0.48828125 ms. 첫 실행은 초기 PWM 설정 0.48828125 ms 추가. 유한 반복 2회 이상은 마지막 END에 같은 시간이 한 번 더 필요합니다. 서로 다른 파형은 주기가 다를 수 있으며 엔진 간 재동기화는 하지 않습니다.</p>
+<div class="legend"><span><i style="background:#ff6b81"></i>R</span><span><i style="background:#49dbab"></i>G</span><span><i style="background:#6aa9ff"></i>B</span><span><i style="background:#8a6d1f"></i>W</span></div>
+<h3>PWM 코드 · 0~255</h3><svg id="pwmChart" class="chart" viewBox="0 0 980 195" role="img" aria-label="시간에 따른 채널별 PWM 코드"></svg>
+<h3>PWM 주기 평균 전류 · mA</h3><p id="currentNote" class="muted"></p><svg id="currentChart" class="chart" viewBox="0 0 980 195" role="img" aria-label="시간에 따른 채널별 평균 LED 전류, 로그 모드는 그림 15의 근사 듀티 적용"></svg>
+<p class="muted"><span id="axisNote">가로축은 초기 설정을 포함한 첫 시간창입니다.</span> 그래프는 1,201개 표본으로 그려 미세한 스텝이 생략될 수 있습니다.</p>
+<details open><summary>계산식과 모델 범위</summary><p class="muted">기준 클록 32,768 Hz. q = 16 / 32768 × 1000 = 0.48828125 ms. 스텝 시간 = S × q × (P=0이면 1, P=1이면 32). 램프 시간 = (최대 PWM−최소 PWM) × 스텝 시간. WAIT = S × q × 배율. 평균 전류 ≈ 설정 전류 × duty(PWM). 선형 duty(v) = v/255.</p><p class="muted">로그 duty(v)는 (0, 0), (128, 0.25), (192, 0.5), (255, 1)을 잇는 꺾은선입니다. v≤128: v/512, 128&lt;v≤192: 0.25+(v−128)/256, 192&lt;v≤255: 0.5+(v−192)/126. 그림 15에서 읽은 근사값, 코드별 정확한 표는 문서에 없음. LED 밝기·채널 전류 표시·평균 전류 그래프에 같은 duty 함수를 사용하며, 화면 불투명도에는 시각 보정을 적용합니다.</p><p class="muted">단일 PWM 변화는 Increment=0 램프로 표현할 수 없어 SET PWM + 남은 스텝 시간 WAIT로 구성합니다. SET PWM·BRANCH·END는 각각 q를 반영합니다. 그림 16 기준으로 램프는 명령 시작 즉시 ±1 변하고, 이후 각 스텝 시작에서 변합니다. 마지막 값은 명령 종료까지 유지합니다. SET은 명령 시작에서 바뀌는 모델입니다. 실제 클록·전류 오차와 LED 특성은 모델 밖입니다.</p></details></section>
+<section class="card"><h2>04 · 엔진 명령과 레지스터</h2><div class="codegrid"><div><h3>16비트 명령 · 상위 바이트 우선</h3><div id="programs"></div><p class="muted">Ramp/Wait: (P&lt;&lt;14) | (S&lt;&lt;8) | (하강&lt;&lt;7) | 증가량<br>SET: 4000h | PWM · BRANCH: A000h | (반복수&lt;&lt;7) | PC<br>END: C000h (최소 PWM 유지). 전체 N회는 첫 실행+N−1회 분기로 해석하는 도구 모델이며 실물 확인이 필요합니다. 무한 반복의 loop count는 0입니다.</p></div><div><h3>초기화와 실행 설정값</h3><pre id="registers"></pre></div></div></section>
+<section class="card"><h2>05 · 데이터시트 대조</h2><div class="checks"><div><span class="pass">일치 · Ramp/Wait 예시</span><p>P=1, S=2, 증가량=4 → 5단계.<br>상승 4204h / 하강 4284h 일치.<br>32,768 Hz 기준 각 156.25 ms.</p><p class="muted">문서는 15.6 × 2 × 5 = 156 ms로 반올림합니다. 정밀 분주 계산과 0.25 ms 차이입니다. ‘5단계 · 3회’ 예시로 확인할 수 있습니다.</p><p>그림 16 판독 기준과 파형 계산 일치:<br>초기 3 → 상승 시작 즉시 4 → 5 → 6 → 7 → 8.<br>하강 시작 즉시 7 → 6 → 5 → 4 → 3.</p><p class="muted">각 램프 시작을 0 ms로 잡으면 0 / 31.25 / 62.5 / 93.75 / 125 ms에서 변하고, 마지막 값은 156.25 ms까지 유지합니다. 기존보다 출력 변화가 31.25 ms 빨라졌으며 명령 시간·hex는 동일합니다. 그림 16은 연속 램프이며, ‘5단계 · 3회’ 예시는 상승·하강 사이에 62.5 ms 유지를 추가합니다.</p></div><div><span class="pass">명령 일치 · 프로그램 예시</span><p>037Fh → 4D00h → 03FFh → 6000h.<br>187.5 + 203.125 + 187.5 + 500<br>= 1,078.125 ms (네 명령 합계).</p><p class="muted">§7.3.3.5·그림 17은 약 1,100 ms로 설명하여 21.875 ms 차이가 있습니다. 이 도구는 분주식을 따릅니다. 생성 프로그램은 SET·BRANCH를 추가하므로 주기 1,078.61328125 ms, 첫 주기는 초기화 포함 1,079.1015625 ms입니다.</p><h3>로그 보간 계산 대조</h3><p>PWM 0 / 128 / 192 / 255 → duty 0 / 25 / 50 / 100%.<br>설정 전류 10 mA → 평균 전류 0 / 2.5 / 5 / 10 mA.</p><p class="muted">검수에서 제공한 그림 15 판독점과 계산값이 일치합니다. 그림 15에서 읽은 근사값, 코드별 정확한 표는 문서에 없음. 선형은 PWM/255를 유지합니다.</p></div></div></section></div>
+<footer><b>근거와 확인 상태</b><p>v2.7: 꺼짐 색을 미리보기 배경 회색과 같게 함. 계산값은 v2.6과 같습니다.</p><p>v2.6: 미리보기를 흰색 확산 커버처럼 표시. 꺼짐은 흰색이고, 켜지면 흰색 위로 빛이 번집니다. 계산값은 v2.5와 같습니다.</p><p>v2.5: LED가 꺼질 때 청록색으로 바뀌어 보이던 표시 오류를 고침. 이제 검은색까지 이어서 어두워집니다. 계산값은 v2.4와 같습니다.</p><p>v2.4: 튜닝값 전류를 목표 동작 표(R 24.5 mA, G 7.7 mA, 선형, 256 Hz)에 맞춤. 한 사이클 평균 전류와 명령 시간 기준 상승·하강 표시 추가.</p><p>v2.3 추가: 한 사이클 측정과 RGB 합친 색. 합친 색은 같은 전류에서 R:G:B 밝기를 1 : 2 : 0.4로 가정한 추정이며, 실제 LED와 다를 수 있습니다.</p><p>v2.2 추가: 엔진 코드(hex) 직접 입력과 엔진 간 트리거 동기화. 트리거·Go to Start는 TI 데이터시트 7.3.3.4.3, 7.3.3.4.6 기준이며 실물 보드에서는 확인하지 않았습니다. 아래 내용은 v2.1까지의 기록입니다.</p><p>TI LP5562 데이터시트 · SNVS820B · 2013년 4월 발행 / 2016년 12월 개정(Rev. B).<br><a href="https://www.ti.com/lit/ds/symlink/lp5562.pdf">https://www.ti.com/lit/ds/symlink/lp5562.pdf</a></p><p>이 개정본에 ‘5.5.6.2’는 없습니다. 기준 절: 7.3.3.4.1 Ramp/Wait 및 그림 16(18쪽), 7.3.3.4.2 Set PWM, 7.3.3.4.4 Branch, 7.3.3.4.5 End. 전류·PWM: 7.3.1.1~7.3.2, 로그/선형 곡선: 7.3.2·그림 15(14쪽). 엔진·메모리: 7.3.3~7.3.3.3. 대조 예시: 7.3.3.4.1 및 7.3.3.5 Program Load and Execution Example·그림 17(21쪽). 클록: 7.3.5. 레지스터: 7.6.</p><p>2026년 12월 29일 제공된 v1.1 코드 점검: CSS·JavaScript·그래프 SVG가 HTML 안에 있으며, 외부 스크립트·스타일·글꼴·이미지 로딩 및 특정 PC의 로컬 경로 참조가 없습니다. UTF-8과 윈도우용 Malgun Gothic(맑은 고딕) 대체 글꼴이 지정돼 있습니다. 위 TI 링크는 참고 자료이며 클릭해 열 때 인터넷이 필요합니다. 이번 수정은 확인 상태 문구에 한정하며 계산식·레지스터 값·기능은 유지했습니다.</p><p>데이터시트 대조 내용과 모델은 기존 v1.1에서 유지했습니다. 이번 작업에서는 공식 PDF와 그림을 다시 확인하지 않았습니다. 로그는 그림 15에서 읽은 근사값이며 코드별 정확한 표는 문서에 없음. 반복 횟수 해석과 실물 보드 동작은 확인하지 못함.</p></footer>
+</main><script>
+const TICK=1000/2048;
+const hx=(n,w=2)=>n.toString(16).toUpperCase().padStart(w,'0');
+const rampWord=(p,s,down,inc)=>(p<<14)|(s<<8)|(down?128:0)|inc;
+function duty(v,log){
+ if(!log)return v/255;
+ if(v<=128)return v/128*.25;
+ if(v<=192)return .25+(v-128)/64*.25;
+ return .5+(v-192)/63*.5;
+}
+function nearestRamp(ms,delta){
+ let best=null;
+ for(let p=0;p<2;p++)for(let s=1;s<=63;s++){
+  const ticks=s*(p?32:1),time=delta*ticks*TICK,err=Math.abs(time-ms);
+  if(!best||err<best.err)best={p,s,ticks,time,err};
+ }
+ return best;
+}
+function compile(c,o){
+ const words=[],segments=[];let t=0,pwm=c.lo;
+ const add=(word,label,duration,kind='wait',to=pwm,step=0)=>{
+  words.push({word,label});segments.push({start:t,duration,kind,from:pwm,to,step});
+  t+=duration;pwm=to;
+ };
+ const waitTicks=(ticks,label)=>{
+  while(ticks>=32){const s=Math.min(63,Math.floor(ticks/32));add(rampWord(1,s,0,0),label,s*32*TICK);ticks-=s*32;}
+  if(ticks)add(rampWord(0,ticks,0,0),label,ticks*TICK);
+ };
+ add(0x4000|c.lo,'초기 PWM',TICK,'set',c.lo);
+ const startup=t;
+ function ramp(to,setting,label){
+  let left=Math.abs(to-pwm),sign=to>pwm?1:-1;
+  while(left){
+   let n=Math.min(o.inc+1,left);
+   if(left-n===1&&n>=3)n--;
+   if(n===1){
+    add(0x4000|(pwm+sign),label+' 단일 코드',TICK,'set',pwm+sign);
+    waitTicks(setting.ticks-1,label+' 간격 보정');left--;continue;
+   }
+   add(rampWord(setting.p,setting.s,sign<0,n-1),label+' '+n+'단계',n*setting.ticks*TICK,'ramp',pwm+sign*n,setting.ticks*TICK);
+   left-=n;
+  }
+ }
+ const delta=c.hi-c.lo;
+ const manual={p:o.p,s:o.s,ticks:o.s*(o.p?32:1)};
+ const up=o.mode==='target'?nearestRamp(o.up,delta):manual;
+ const down=o.mode==='target'?nearestRamp(o.down,delta):manual;
+ ramp(c.hi,up,'상승');const u=t-startup;
+ const hTicks=Math.round(o.hold/TICK);waitTicks(hTicks,'최대 유지');const h=hTicks*TICK;
+ ramp(c.lo,down,'하강');const d=delta*down.ticks*TICK;
+ const lTicks=Math.round(o.off/TICK);waitTicks(lTicks,'최소 유지');const l=lTicks*TICK;
+ if(o.repeat===1)add(0xC000,'종료 · 최소 PWM 유지',TICK);
+ else add(0xA000|((o.repeat?o.repeat-1:0)<<7)|1,'분기 → PC 1',TICK);
+ const period=t-startup;
+ if(o.repeat>1)words.push({word:0xC000,label:'반복 완료 후 종료'});
+ return {c,words,segments,startup,period,parts:[u,h,d,l],up,down,total:o.repeat?startup+period*o.repeat+(o.repeat>1?TICK:0):Infinity};
+}
+function parseHex(text,name){
+ const clean=text.replace(/0x/gi,' ').replace(/[\s,;]+/g,'');
+ if(/[^0-9a-f]/i.test(clean))throw Error(name+': hex 숫자(0~9, A~F)만 넣어 주세요.');
+ if(clean.length%4)throw Error(name+': 명령은 2바이트씩입니다. 바이트 수를 확인해 주세요.');
+ if(clean.length>64)throw Error(name+': '+clean.length/2+'바이트로 32바이트 한도를 넘습니다.');
+ const words=clean.match(/.{4}/g)||[];
+ return Array.from({length:16},(_,i)=>i<words.length?parseInt(words[i],16):0);
+}
+const engineList=mask=>[1,2,3].filter(n=>mask&(1<<(n-1))).join('·');
+function decode(w){
+ if(w===0)return {op:'start',ticks:1,label:'처음(PC 0)으로'};
+ if((w&0xFF00)===0x4000)return {op:'set',ticks:1,v:w&255,label:'PWM = '+(w&255)};
+ if(!(w&0x8000)){
+  const s=(w>>8)&63,p=(w>>14)&1,inc=w&127,down=!!(w&128);
+  if(!s)return {op:'bad'};
+  const step=s*(p?32:1);
+  if(!inc)return {op:'wait',ticks:step,label:'대기 '+fmt(step*TICK)+' ms'};
+  return {op:'ramp',ticks:step*(inc+1),step,n:inc+1,down,label:(down?'하강 −':'상승 +')+(inc+1)+' · '+fmt(step*(inc+1)*TICK)+' ms'};
+ }
+ const k=w>>13;
+ if(k===5){const n=(w>>7)&63,to=w&15;return {op:'branch',ticks:1,n,to,label:'분기 → PC '+to+(n?' · '+n+'회':' · 무한')};}
+ if(k===6)return {op:'end',ticks:1,zero:!!(w&0x800),label:'종료'+(w&0x800?' · PWM 0':' · PWM 유지')};
+ if(k===7){const wait=(w>>7)&7,send=(w>>1)&7;return {op:'trig',ticks:1,wait,send,label:'트리거'+(send?' · 엔진 '+engineList(send)+'에 보냄':'')+(wait?' · 엔진 '+engineList(wait)+' 기다림':'')};}
+ return {op:'bad'};
+}
+function machine(programs){
+ const es=programs.map((words,i)=>{
+  const cmds=words.map(decode);
+  return {i,cmds,t:0,pc:0,pwm:0,got:0,count:{},segs:[],starts:[0],state:'run',peak:0};
+ });
+ const push=(e,s)=>{
+  const l=e.segs[e.segs.length-1];
+  if(l&&!l.step&&!s.step&&l.from===s.from)l.end=s.end;else e.segs.push(s);
+ };
+ const hold=(e,end)=>push(e,{start:e.t,end,from:e.pwm});
+ const release=(e,now)=>{
+  if(e.state!=='wait'||(e.got&e.mask)!==e.mask)return;
+  e.got&=~e.mask;const end=Math.max(now,e.t)+1;hold(e,end);e.t=end;e.state='run';
+ };
+ function step(e){
+  const c=e.cmds[e.pc],now=e.t,next=(e.pc+1)%16;
+  if(c.op==='bad')throw Error('엔진 '+(e.i+1)+' PC '+e.pc+': 해석할 수 없는 명령입니다.');
+  if(c.op==='trig'){
+   e.pc=next;
+   if(c.wait){e.state='wait';e.mask=c.wait;}else{hold(e,now+1);e.t++;}
+   es.forEach(o=>{if(c.send&(1<<o.i))o.got|=1<<e.i;});
+   es.forEach(o=>release(o,now));return;
+  }
+  if(c.op==='ramp'){
+   const to=Math.max(0,Math.min(255,e.pwm+(c.down?-c.n:c.n)));
+   push(e,{start:now,end:now+c.ticks,from:e.pwm,to,step:c.step});e.pwm=to;
+  }else{
+   if(c.op==='set')e.pwm=c.v;
+   if(c.op==='end'&&c.zero)e.pwm=0;
+   hold(e,now+c.ticks);
+  }
+  e.t=now+c.ticks;e.peak=Math.max(e.peak,e.pwm);e.pc=next;
+  if(c.op==='start'){e.pc=0;e.starts.push(e.t);if(e.starts.length>3)e.starts.shift();}
+  if(c.op==='branch'){
+   const at=(next+15)%16;
+   if(!c.n)e.pc=c.to;
+   else{const left=e.count[at]??c.n;if(left){e.count[at]=left-1;e.pc=c.to;}else delete e.count[at];}
+   if(!c.n||e.pc===0){e.starts.push(e.t);if(e.starts.length>3)e.starts.shift();}
+  }
+  if(c.op==='end')e.state='end';
+ }
+ return {es,until(ticks){
+  for(;;){
+   let e=null;
+   for(const x of es)if(x.state==='run'&&x.t<=ticks&&(!e||x.t<e.t))e=x;
+   if(!e)return;
+   step(e);
+  }
+ }};
+}
+function sampleEngine(sim,i,ms){
+ const t=ms/TICK;sim.until(t+4096);
+ const e=sim.es[i],a=e.segs;let lo=0,hi=a.length-1;
+ while(lo<hi){const mid=(lo+hi+1)>>1;if(a[mid].start<=t+1e-7)lo=mid;else hi=mid-1;}
+ const s=a[lo];
+ if(!s)return e.pwm;
+ if(t>=s.end)return s.step?s.to:s.from;
+ if(!s.step)return s.from;
+ return s.from+Math.sign(s.to-s.from)*Math.min(Math.abs(s.to-s.from),Math.floor((t-s.start)/s.step+1e-8)+1);
+}
+function measure(sim,lead,base,ticks,log){
+ const at=k=>[0,1,2].map(i=>sampleEngine(sim,i,(base+k+.5)*TICK)),lit=v=>v.some(x=>x>0);
+ let on=-1,prev=lit(at(-1));
+ for(let k=0;k<ticks;k++){const now=lit(at(k));if(now&&!prev){on=k;break;}prev=now;}
+ if(on<0)return null;
+ let peak=0,first=0,lastPeak=0,off=ticks,near=0;const vals=[],sum=[0,0,0];
+ for(let k=0;k<ticks;k++){const v=at(on+k);vals.push(v[lead]);v.forEach((x,i)=>sum[i]+=duty(x,log));if(v[lead]>peak){peak=v[lead];first=k;}if(v[lead]===peak)lastPeak=k+1;if(lit(v))off=k+1;}
+ vals.forEach(v=>{if(v>=peak*.9)near++;});
+ const cmds=sim.es[lead].cmds,stop=cmds.findIndex(c=>c.op==='start'),part=cmds.slice(0,stop),add=f=>part.filter(f).reduce((a,c)=>a+c.ticks*TICK,0);
+ const plain=stop>0&&!part.some(c=>c.op==='branch'||c.op==='end')?{wait:add(c=>c.op==='wait'),up:add(c=>c.op==='ramp'&&!c.down),down:add(c=>c.op==='ramp'&&c.down)}:null;
+ return {plain,avg:sum.map(x=>x/ticks),phase:(base+on)*TICK,cycle:ticks*TICK,rise:first*TICK,peak,top:(lastPeak-first)*TICK,fall:(off-lastPeak)*TICK,dark:(ticks-off)*TICK,near:near*TICK};
+}
+const OFF=[233,238,238]; // .stage 배경 #e9eeee와 같은 색
+const glow=(rgb,b)=>'rgb('+rgb.map((x,i)=>Math.round(OFF[i]+(x-OFF[i])*b)).join(', ')+')';
+const hexRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function mixColor(ma){
+ const lin=[ma[0]/.2126,ma[1]*2/.7152,ma[2]*.4/.0722],max=Math.max(...lin);
+ if(!max)return [0,0,0];
+ return lin.map(x=>{x/=max;return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055));});
+}
+function sample(m,elapsed,repeat){
+ if(m.sim)return m.slot<3?sampleEngine(m.sim,m.slot,m.phase+Math.min(elapsed,m.cycle-.01)):0;
+ if(elapsed<m.startup)return m.c.lo;
+ if(repeat&&elapsed>=m.total)return m.c.lo;
+ const local=m.startup+((elapsed-m.startup)%m.period);
+ for(const s of m.segments){
+  if(local<s.start+s.duration-1e-9){
+   if(s.kind==='set')return s.to;
+   if(s.kind==='ramp')return s.from+Math.sign(s.to-s.from)*Math.min(Math.abs(s.to-s.from),Math.floor((local-s.start)/s.step+1e-8)+1);
+   return s.from;
+  }
+ }
+ return m.c.lo;
+}
+const $=id=>document.getElementById(id);
+const names=['R','G','B','W'],colors=['#ff6b81','#49dbab','#6aa9ff','#e5d8b3'];
+const graphColors=['#ff6b81','#49dbab','#6aa9ff','#8a6d1f'];
+const fmt=n=>Number(n.toFixed(4)).toLocaleString('ko-KR',{maximumFractionDigits:4});
+let cycle=null,models=[],options=null,groups=[],elapsed=0,running=false,last=0,span=1,valid=false;
+function read(){
+ const get=id=>{const el=$(id);if(el.value.trim()===''||!el.checkValidity())throw Error(el.dataset.label+' 값을 범위와 입력 간격에 맞춰 주세요.');return Number(el.value);};
+ const o={mode:$('mode').value,p:get('prescale'),s:get('step'),inc:get('inc'),hold:get('hold'),off:get('off'),repeat:get('repeat'),up:get('up'),down:get('down'),log:$('curve').value==='log',freq:+$('freq').value};
+ const cs=names.map((name,i)=>{
+  const c={name,current:get('i'+i),lo:get('lo'+i),hi:get('hi'+i)};
+  if(c.lo>=c.hi)throw Error(name+': 최소 PWM은 최대 PWM보다 작아야 합니다.');
+  return c;
+ });
+ return {o,cs};
+}
+function refreshHex(){
+ const currents=names.map((name,i)=>{const el=$('i'+i);if(el.value.trim()===''||!el.checkValidity())throw Error(el.dataset.label+' 값을 범위와 입력 간격에 맞춰 주세요.');return Number(el.value);});
+ options={mode:'hex',repeat:0,log:$('curve').value==='log',freq:+$('freq').value};
+ const programs=[0,1,2].map(i=>parseHex($('hex'+i).value,'엔진 '+(i+1)));
+ const sim=machine(programs);
+ for(let ms=60000;ms<=1920000;ms*=2){sim.until(ms/TICK);if(sim.es.every(e=>e.state==='end'||e.starts.length>2))break;}
+ const alive=sim.es.map(e=>e.state==='run');
+ for(let n=0;n<3;n++)sim.es.forEach((e,i)=>{
+  if(e.state==='wait'&&[0,1,2].every(j=>!(e.mask&~e.got&(1<<j))||(alive[j]&&sim.es[j].cmds.some(c=>c.op==='trig'&&c.send&(1<<i)))))alive[i]=true;
+ });
+ const info=sim.es.map((e,i)=>({state:e.state,stuck:e.state==='wait'&&!alive[i],mask:e.mask,t:e.t,peak:e.peak,base:e.starts[e.starts.length-2],ticks:e.starts[e.starts.length-1]-e.starts[e.starts.length-2],period:e.starts.length>1?(e.starts[e.starts.length-1]-e.starts[e.starts.length-2])*TICK:0}));
+ models=names.map((name,i)=>({c:{name,current:currents[i],lo:0},sim,slot:i,engine:i+1,total:Infinity,info:info[i],words:programs[i]}));
+ groups=[0,1,2].map(i=>({id:i+1,channels:[names[i]],m:models[i]}));
+ if(info.every(x=>x.state==='end')){const end=Math.max(...info.map(x=>x.t))*TICK;models.forEach(m=>m.total=end);}
+ const stuck=info.map((x,i)=>x.stuck?'엔진 '+(i+1)+': 엔진 '+engineList(x.mask)+'의 트리거를 계속 기다리며 멈춥니다.':'').filter(Boolean);
+ $('error').textContent=stuck.join(' ');$('error').hidden=!stuck.length;
+ valid=true;$('output').hidden=false;$('play').disabled=false;
+ span=Math.max(...info.map(x=>x.stuck||x.state==='end'?x.t*TICK:x.period))||10000;
+ cycle=null;
+ const lead=[0,1,2].reduce((a,b)=>info[b].peak*currents[b]>info[a].peak*currents[a]?b:a),L=info[lead];
+ if(L.peak&&L.period&&!L.stuck&&L.state!=='end'&&L.ticks<=200000)cycle=measure(sim,lead,L.base,L.ticks,options.log);
+ models.forEach(m=>{m.phase=cycle?cycle.phase:0;m.cycle=cycle?cycle.cycle:Infinity;});
+ if(cycle)span=cycle.cycle;
+ elapsed=0;render();paint();$('seek').value=0;
+}
+function refresh(){
+ const hexMode=$('mode').value==='hex';
+ $('hexBox').hidden=!hexMode;$('mixBox').hidden=!hexMode;$('cycleBox').hidden=$('loopBox').hidden=true;cycle=null;$('seekLabel').textContent='첫 시간창에서 위치 이동 · 초기 미리보기 25%';$('axisNote').textContent='가로축은 초기 설정을 포함한 첫 시간창입니다.';$('periodNote').hidden=hexMode;
+ ['inc','hold','off','repeat',...names.flatMap((_,i)=>['lo'+i,'hi'+i])].forEach(id=>$(id).disabled=hexMode);
+ if(hexMode){
+  running=false;$('play').textContent='재생';valid=false;
+  ['prescale','step','up','down'].forEach(id=>$(id).disabled=true);
+  try{refreshHex();}catch(e){$('error').textContent=e.message+' 계산·재생·레지스터 출력을 중단했습니다.';$('error').hidden=false;$('output').hidden=true;$('play').disabled=true;}
+  return;
+ }
+ running=false;$('play').textContent='재생';valid=false;
+ $('prescale').disabled=$('step').disabled=$('mode').value==='target';
+ $('up').disabled=$('down').disabled=$('mode').value!=='target';
+ try{
+  const {o,cs}=read();options=o;models=cs.map(c=>compile(c,o));groups=[];
+  models.forEach(m=>{
+   const key=m.words.map(x=>x.word).join(',');
+   let g=groups.find(x=>x.key===key);
+   if(!g){g={key,m,channels:[],id:groups.length+1};groups.push(g);}
+   g.channels.push(m.c.name);m.engine=g.id;
+  });
+  const warnings=[];
+  if(groups.length>3)warnings.push('서로 다른 파형 '+groups.length+'개: 엔진은 3개입니다. 최소/최대 PWM을 같게 하여 두 채널이 파형을 공유하게 하세요.');
+  groups.forEach(g=>{if(g.m.words.length>16)warnings.push('엔진 '+g.id+': '+g.m.words.length+'명령으로 16개 한도를 넘습니다. 증가량을 키우거나 유지 시간을 줄이세요.');});
+  if(warnings.length)throw Error(warnings.join(' '));
+  valid=true;$('error').hidden=true;$('output').hidden=false;$('play').disabled=false;
+  span=Math.max(...models.map(m=>m.startup+m.period));elapsed=span*0.25;
+  render();paint();$('seek').value=25;
+ }catch(e){
+  $('error').textContent=e.message+' 계산·재생·레지스터 출력을 중단했습니다.';
+  $('error').hidden=false;$('output').hidden=true;$('play').disabled=true;
+ }
+}
+function render(){
+ const hexMode=options.mode==='hex';
+ if(cycle){
+  const c=cycle,box=(t,v)=>'<article class="result"><b>'+t+'</b><strong>'+(v/1000).toFixed(3)+' <small>초</small></strong></article>';
+  $('cycleBox').hidden=$('loopBox').hidden=false;
+  $('cycle').innerHTML=box('한 사이클',c.cycle)+box('밝아짐',c.rise)+box('피크 유지',c.top)+box('어두워짐',c.fall)+box('꺼져 있음',c.dark);
+  $('cycleNote').textContent='피크 PWM '+c.peak+'. 피크의 90% 이상인 구간은 '+(c.near/1000).toFixed(3)+'초입니다.'+(c.plain?' 명령 시간 기준: 대기 '+(c.plain.wait/1000).toFixed(3)+'초 → 상승 '+(c.plain.up/1000).toFixed(3)+'초 → 하강 '+(c.plain.down/1000).toFixed(3)+'초.':'');
+  $('seekLabel').textContent='한 사이클 안에서 위치 이동';$('axisNote').textContent='가로축은 켜지는 순간을 0으로 둔 한 사이클입니다.';
+ }
+ $('timing').innerHTML=models.map(m=>{
+  if(hexMode){
+   if(m.slot>2)return '<article class="result"><b>W · 엔진 없음</b><strong>꺼짐</strong><p>직접 PWM 0</p></article>';
+   const x=m.info,peakI=duty(x.peak,options.log)*m.c.current;
+   return '<article class="result"><b>'+m.c.name+' · 엔진 '+m.engine+'</b><strong>'+(!x.peak&&!x.stuck?'꺼짐':x.stuck?'트리거 대기로 멈춤':x.state!=='end'&&x.period?fmt(x.period)+' <small>ms / 주기</small>':x.state==='end'?'종료':'반복 없음')+'</strong><p>최대 PWM '+x.peak+'<br>설정 전류 '+fmt(m.c.current)+' mA<br>피크 평균 전류 '+(options.log?'약 ':'')+fmt(peakI)+' mA'+(cycle?'<br>한 사이클 평균 전류 '+(options.log?'약 ':'')+fmt(cycle.avg[m.slot]*m.c.current)+' mA':'')+'</p></article>';
+  }
+  const p=m.parts,targets=[options.up,options.hold,options.down,options.off];
+  const errors=p.map((v,i)=>(i===0||i===2)&&options.mode!=='target'?'—':(v-targets[i]>=0?'+':'')+fmt(v-targets[i])+' ms');
+  return '<article class="result"><b>'+m.c.name+' · 엔진 '+m.engine+'</b><strong>'+fmt(m.period)+' <small>ms / 주기</small></strong><p>상승 '+fmt(p[0])+' · 유지 '+fmt(p[1])+'<br>하강 '+fmt(p[2])+' · 최소 유지 '+fmt(p[3])+' ms</p><p class="muted">목표 오차: '+errors.join(' / ')+'<br>상승 P='+m.up.p+', S='+m.up.s+' · 하강 P='+m.down.p+', S='+m.down.s+'</p></article>';
+ }).join('');
+ $('summary').textContent=groups.length+' / 3 엔진 · '+(hexMode?'엔진 코드 직접 입력':options.repeat?options.repeat+'회 재생':'무한 반복')+' · '+options.freq+' Hz · '+(options.log?'로그 조절':'선형 조절');
+ $('lowNote').textContent=hexMode?'':models.some(m=>m.c.lo>0)?'최소 PWM이 0보다 큰 채널은 마지막 구간에도 켜져 있습니다. 완전히 끄려면 최소 PWM을 0으로 설정하세요.':'최소 PWM 0: 마지막 유지 구간은 꺼짐 상태입니다.';
+ $('dutyNote').hidden=!options.log;
+ $('currentNote').textContent=options.log?'그림 15에서 읽은 근사값, 코드별 정확한 표는 문서에 없음. 평균 전류 = 설정 전류 × 꺾은선 duty(PWM). LED 밝기와 채널별 전류 표시에도 같은 함수를 적용합니다.':'PWM 주기 평균 LED 전류의 이상적 계산값입니다. 칩 소비전류와 전원 입력전류는 포함하지 않습니다.';
+ plot('pwmChart',false);plot('currentChart',true);
+ let load=0,run=0,map=0;
+ groups.forEach(g=>{load|=1<<((3-g.id)*2);run|=2<<((3-g.id)*2);});
+ models.forEach((m,i)=>{if(!hexMode||i<3)map|=m.engine<<[4,2,0,6][i];});
+ const en=0x40|(options.log?0x80:0),cfg=1|(options.freq===558?64:0);
+ const lines=['초기화 기준: 전원 투입 후 EN 상승, 1 ms 대기','00h ← '+hx(en)+'  칩 활성화 · 엔진 Hold; 500 µs 대기','01h ← 00  엔진 Disabled; 200 µs 대기','08h ← '+hx(cfg)+'  내부 클록 · PWM 주파수; 절전 비활성'];
+ models.forEach((m,i)=>lines.push(hx([7,6,5,15][i])+'h ← '+hx(Math.round(m.c.current*10))+'  '+m.c.name+' 전류 '+fmt(m.c.current)+' mA'));
+ models.forEach((m,i)=>lines.push(hx([4,3,2,14][i])+'h ← '+hx(m.c.lo)+'  '+m.c.name+' 직접 PWM 초기값 (실행 중 엔진이 제어)'));
+ lines.push('70h ← '+hx(map)+'  채널→엔진 연결','01h ← '+hx(load)+'  Load; 200 µs 대기','아래 프로그램을 상위 바이트→하위 바이트 순서로 기록','사용 엔진 PC(09h/0Ah/0Bh) ← 00; PC 쓰기 간 200 µs','01h ← '+hx(run)+'  Run; 200 µs 대기','00h ← '+hx(en|run)+'  실행 시작; ENABLE 쓰기 간 500 µs 이상','이미 실행 중인 칩에 재적용할 때: Hold 후 현재 명령 종료 확인 → Disabled → Load.','실제 I²C 쓰기는 수행하지 않습니다.');
+ $('registers').textContent=lines.join('\n');
+ $('programs').innerHTML=groups.map(g=>{
+  const start=0x10+(g.id-1)*0x20;
+  if(hexMode){
+   let n=16;while(n>1&&!g.m.words[n-1]&&!g.m.words[n-2])n--;
+   return '<article class="program"><b>엔진 '+g.id+' · '+g.channels[0]+'</b><pre>'+g.m.words.slice(0,n).map((w,k)=>'PC '+String(k).padStart(2,'0')+'  '+hx(start+k*2)+'h:'+hx(w>>8)+' '+hx(start+k*2+1)+'h:'+hx(w&255)+'  0x'+hx(w,4)+'  '+(decode(w).label||'해석 불가')).join('\n')+'</pre><p class="muted">나머지 SRAM은 0000입니다.</p></article>';
+  }
+  return '<article class="program"><b>엔진 '+g.id+' · '+g.channels.join(' / ')+' · '+g.m.words.length+'/16 명령</b><pre>'+g.m.words.map((w,k)=>'PC '+String(k).padStart(2,'0')+'  '+hx(start+k*2)+'h:'+hx(w.word>>8)+' '+hx(start+k*2+1)+'h:'+hx(w.word&255)+'  0x'+hx(w.word,4)+'  '+w.label).join('\n')+'</pre><p class="muted">나머지 SRAM은 0000으로 채움. '+(options.repeat?'종료 후 최소 PWM 유지.':'분기는 초기화 다음 PC 1로 돌아감.')+'</p></article>';
+ }).join('');
+}
+function plot(id,current){
+ const max=current?Math.max(1,...models.map(m=>m.c.current)):255;
+ const left=50,right=945,top=18,bottom=158;let svg='';
+ for(let i=0;i<=4;i++){
+  const y=bottom-(bottom-top)*i/4;
+  svg+='<line x1="'+left+'" y1="'+y+'" x2="'+right+'" y2="'+y+'" stroke="#dce5e7"/><text x="42" y="'+(y+4)+'" text-anchor="end">'+fmt(max*i/4)+'</text>';
+ }
+ for(let i=0;i<=4;i++){
+  let x=left+(right-left)*i/4;
+  svg+='<text x="'+x+'" y="182" text-anchor="middle">'+fmt(span*i/4000)+'s</text>';
+ }
+ models.forEach((m,i)=>{
+  let pts=[];
+  for(let j=0;j<=1200;j++){
+   let v=sample(m,span*j/1200,options.repeat);if(current)v=duty(v,options.log)*m.c.current;
+   pts.push((left+(right-left)*j/1200).toFixed(2)+','+(bottom-(bottom-top)*v/max).toFixed(2));
+  }
+  svg+='<polyline fill="none" stroke="'+graphColors[i]+'" stroke-width="'+(4-i*.6)+'" '+(i?'stroke-dasharray="'+(12-i*2)+' '+(i*3)+'" ':'')+'points="'+pts.join(' ')+'"/>';
+ });
+ $(id).innerHTML=svg;
+}
+function paint(){
+ if(!valid)return;
+ models.forEach((m,i)=>{
+  const v=sample(m,elapsed,options.repeat),norm=duty(v,options.log);
+  const light=norm*m.c.current/25.5;
+  $('lamp'+i).style.background=glow(hexRgb(colors[i]),Math.sqrt(light));
+  $('lamp'+i).style.boxShadow='0 0 '+(6+light*60).toFixed(1)+'px rgba('+hexRgb(colors[i])+','+Math.sqrt(light).toFixed(3)+')';
+  $('value'+i).textContent='PWM '+v+' · '+(options.log?'약 ':'')+fmt(m.c.current*norm)+' mA';
+ });
+ if(options.mode==='hex'){
+  const at=ms=>models.slice(0,3).map(m=>duty(sample(m,ms,0),options.log)*m.c.current),ma=at(elapsed);
+  const top=Math.max(...models.slice(0,3).map(m=>duty(m.info.peak,options.log)*m.c.current)),rel=top?Math.max(...ma)/top:0,rgb=mixColor(ma);
+  const soft=rel**(1/1.5);$('mix').style.background=glow(rgb,soft);
+  $('mix').style.boxShadow='0 0 '+(8+soft*52).toFixed(1)+'px rgba('+rgb+','+(soft*.75).toFixed(3)+')';
+  $('mixText').textContent=rel?'추정 색 rgb('+rgb.join(', ')+') · 밝기는 이 사이클의 피크 기준':'꺼짐';
+ }
+ if(cycle){$('time').textContent=(elapsed/1000).toFixed(3)+' / '+(cycle.cycle/1000).toFixed(3)+' s';$('seek').value=100*elapsed/span;}
+ else $('time').textContent=fmt(elapsed/1000)+' s';
+}
+function frame(now){
+ if(running&&valid){
+  elapsed+=now-last;
+  if(cycle&&$('loop').checked)elapsed%=cycle.cycle;
+  const end=cycle?cycle.cycle:Math.max(...models.map(m=>m.total));
+  if(elapsed>=end){elapsed=end;running=false;$('play').textContent='다시 재생';}
+  paint();
+ }
+ last=now;requestAnimationFrame(frame);
+}
+$('play').onclick=()=>{
+ if(!valid)return;
+ if(!running&&elapsed>=(cycle?cycle.cycle:Math.max(...models.map(m=>m.total))))elapsed=0;
+ running=!running;$('play').textContent=running?'일시정지':'재생';last=performance.now();
+};
+$('reset').onclick=()=>{running=false;elapsed=0;$('play').textContent='재생';$('seek').value=0;paint();};
+$('seek').oninput=()=>{running=false;$('play').textContent='재생';elapsed=span*Number($('seek').value)/100;paint();};
+function preset(n){
+ const values=n===0?{mode:'target',prescale:0,step:16,inc:127,hold:250,off:500,up:1000,down:1000,repeat:0,curve:'linear',freq:256}:n===1?{mode:'manual',prescale:0,step:3,inc:127,hold:203.125,off:500,up:200,down:200,repeat:0,curve:'linear',freq:256}:{mode:'manual',prescale:1,step:2,inc:4,hold:62.5,off:62.5,up:156.25,down:156.25,repeat:3,curve:'linear',freq:558};
+ Object.entries(values).forEach(([k,v])=>$(k).value=v);
+ names.forEach((_,i)=>{$('i'+i).value=[10,8,12,5][i];$('lo'+i).value=n===2?3:0;$('hi'+i).value=n===2?8:128;});
+ refresh();
+}
+$('controls').addEventListener('input',refresh);
+$('controls').addEventListener('change',refresh);
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(+b.dataset.preset));
+$('tuned').onclick=()=>{
+ $('hex0').value='40 00 60 00 41 20 E1 04 41 20 E1 04\n41 20 E1 04\n41 A0 E1 04 41 A0 E1 04 41 A0 E1 04\n00 00 00 00';
+ $('hex1').value='40 00 60 00 3F 01 E0 82 3F 01 E0 82\n3F 01 E0 82\n3F 81 E0 82 3F 81 E0 82 3F 81 E0 82\n00 00 00 00';
+ $('hex2').value='40 00 00 00 00 00 00 00 00 00 00\n00 00 00 00 00\n00 00 00 00 00 00 00 00 00 00 00\n00 00 00 00 00';
+ [24.5,7.7,0,0].forEach((v,i)=>$('i'+i).value=v);
+ $('mode').value='hex';$('curve').value='linear';$('freq').value=256;refresh();
+};
+preset(0);$('tuned').click();requestAnimationFrame(frame);
+</script></body></html>

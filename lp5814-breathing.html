@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LP5814 · 브리딩 실험실</title>
+<style>
+:root{color-scheme:light;--ink:#17343b;--muted:#526c73;--line:#d9e5e5;--teal:#087f79}*{box-sizing:border-box}body{margin:0;background:#edf3f2;color:var(--ink);font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;font-size:14px;line-height:1.55}main{max-width:1200px;margin:auto;padding:32px}h1{font-size:34px;letter-spacing:-1.4px;margin:5px 0}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:20px 0 8px}p{margin:8px 0}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 16px;cursor:pointer;color:var(--ink)}button:hover{border-color:var(--teal)}button:disabled{opacity:.45}button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--teal)}.muted{color:var(--muted);font-size:12px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar h2{margin:0;flex:1}.loop{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.loop input{width:auto;margin:0}
+input,select{display:block;width:100%;min-width:0;border:1px solid #c6d7d8;border-radius:7px;padding:7px 8px;background:#fff;color:var(--ink);margin:3px 0 0}input:focus,select:focus{outline:2px solid #60b7ae;outline-offset:1px}label{display:block;font-size:12px;color:var(--muted)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.box{border:1px solid var(--line);border-radius:10px;padding:14px}.box b{font-size:15px}.ch{border-top:3px solid var(--c)}.patterns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}.tms{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}.tms select,.pts input{padding:7px 4px}
+.stage{background:#e9eeee;border-radius:14px;padding:22px;margin-top:14px}.lamps{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}.lamp{width:120px;height:120px;border-radius:50%;margin:14px auto 18px}.head{display:flex;justify-content:space-between;gap:12px}.val{font-size:12px;color:var(--muted);min-height:38px}.seek{accent-color:var(--teal);margin-top:14px;padding:0;border:0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted)}td{font-variant-numeric:tabular-nums}.chart{width:100%;height:auto;display:block}.chart text{font-size:11px;fill:#536e76}.legend{display:flex;gap:18px;font-size:12px;flex-wrap:wrap}.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:6px;vertical-align:middle}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f2f6f6;padding:13px;border-radius:8px;margin:8px 0}.code{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.warn{background:#fff0ec;color:#9e351e;border:1px solid #e9b5a9;padding:14px;border-radius:12px;margin-bottom:18px}[hidden]{display:none!important}
+@media(max-width:800px){main{padding:16px}.grid4{grid-template-columns:1fr 1fr}.patterns,.code{grid-template-columns:1fr}.tms{grid-template-columns:repeat(3,1fr)}h1{font-size:28px}}
+</style></head><body><main>
+<header><div class="eyebrow">LP5562 → LP5814</div><h1>LP5814 브리딩 실험실</h1><p class="muted">포인트 5개와 구간 시간으로 만든 LP5814 패턴을 LP5562 원본과 나란히 비교합니다.</p></header>
+<div id="error" class="warn" role="alert" hidden></div>
+<section class="card"><div class="toolbar" style="margin-bottom:12px"><button id="preset" class="primary">LP5562에 맞춘 설정</button><button id="preset2">0 → 0 → 최대 → 최대 → 0 방식</button></div><div class="toolbar"><h2>01 · 나란히 보기</h2><label class="loop"><input id="loop" type="checkbox" checked>계속 반복</label><button id="play" class="primary">재생</button><button id="reset">처음으로</button></div>
+<div class="stage"><div class="head"><span>한 사이클</span><span id="time"></span></div><div class="lamps"><div><div id="lampA" class="lamp"></div><b>LP5562 (원본)</b><div id="valA" class="val"></div></div><div><div id="lampB" class="lamp"></div><b>LP5814</b><div id="valB" class="val"></div></div></div><label>한 사이클 안에서 위치 이동<input id="seek" class="seek" type="range" min="0" max="100" step="0.01" value="0"></label></div>
+<p class="muted">두 원은 같은 밝기 기준을 씁니다. 색은 같은 전류에서 R:G:B 밝기를 1 : 2 : 0.4로 가정한 추정입니다.</p></section>
+<section class="card"><h2>02 · 비교</h2><table><thead><tr><th>항목</th><th>LP5562</th><th>LP5814</th><th>차이</th></tr></thead><tbody id="cmp"></tbody></table>
+<h3>R · PWM</h3><svg id="chartR" class="chart" viewBox="0 0 980 190" role="img" aria-label="R PWM 비교"></svg><h3>G · PWM (확대)</h3><svg id="chartG" class="chart" viewBox="0 0 980 190" role="img" aria-label="G PWM 비교"></svg>
+<div class="legend"><span><i style="border-color:#9fb1b5"></i>LP5562</span><span><i style="border-color:#e0402a;border-top-style:dashed"></i>LP5814 R</span><span><i style="border-color:#128a63;border-top-style:dashed"></i>LP5814 G</span></div></section>
+<section class="card" id="controls"><div class="toolbar"><h2>03 · LP5814 설정</h2></div>
+<h3>채널</h3><div id="channels" class="grid4"></div>
+<h3>엔진 · 패턴을 실행하는 순서 (무한 반복)</h3><div id="engines" class="grid4"></div>
+<h3>패턴 · 포인트(PWM 0~255)와 구간 시간</h3><div id="patterns" class="patterns"></div>
+<p class="muted">진행 순서: 시작 대기(PWM0) → 구간0(PWM0→1) → 구간1(1→2) → 구간2(2→3) → 구간3(3→4) → 끝 대기(PWM4). 반복 횟수는 구간0~3에만 적용됩니다.</p></section>
+<section class="card"><h2>04 · 펌웨어에 넣을 값</h2><div class="code"><div><h3>쓰기 순서</h3><pre id="regs"></pre></div><div><h3>C 배열</h3><pre id="ccode"></pre></div></div></section>
+<footer class="muted"><p>근거: TI LP5814 데이터시트 SNVSCQ0A(2025년 3월 발행, 2026년 9월 개정) 7.3.1~7.3.4, 7.5.3, 7.6, 8.2.3. LP5562 쪽은 v2.7 시뮬레이터와 같은 엔진 코드·계산입니다.</p><p>계산 가정: 구간 안에서는 PWM이 직선으로 변하고 정수로 반올림됩니다. 패턴이 바뀔 때 PWM은 즉시 바뀌고 추가 지연은 없습니다. 데이터시트의 시간은 표준값(Typ.)이고 오차 범위는 나와 있지 않습니다. 실물 보드에서는 확인하지 않았습니다.</p></footer>
+</main><script>
+const TICK=1000/2048;
+const hx=(n,w=2)=>n.toString(16).toUpperCase().padStart(w,'0');
+function duty(v,log){
+ if(!log)return v/255;
+ if(v<=128)return v/128*.25;
+ if(v<=192)return .25+(v-128)/64*.25;
+ return .5+(v-192)/63*.5;
+}
+function parseHex(text,name){
+ const clean=text.replace(/0x/gi,' ').replace(/[\s,;]+/g,'');
+ if(/[^0-9a-f]/i.test(clean))throw Error(name+': hex 숫자(0~9, A~F)만 넣어 주세요.');
+ if(clean.length%4)throw Error(name+': 명령은 2바이트씩입니다. 바이트 수를 확인해 주세요.');
+ if(clean.length>64)throw Error(name+': '+clean.length/2+'바이트로 32바이트 한도를 넘습니다.');
+ const words=clean.match(/.{4}/g)||[];
+ return Array.from({length:16},(_,i)=>i<words.length?parseInt(words[i],16):0);
+}
+const engineList=mask=>[1,2,3].filter(n=>mask&(1<<(n-1))).join('·');
+function decode(w){
+ if(w===0)return {op:'start',ticks:1,label:'처음(PC 0)으로'};
+ if((w&0xFF00)===0x4000)return {op:'set',ticks:1,v:w&255,label:'PWM = '+(w&255)};
+ if(!(w&0x8000)){
+  const s=(w>>8)&63,p=(w>>14)&1,inc=w&127,down=!!(w&128);
+  if(!s)return {op:'bad'};
+  const step=s*(p?32:1);
+  if(!inc)return {op:'wait',ticks:step,label:'대기 '+fmt(step*TICK)+' ms'};
+  return {op:'ramp',ticks:step*(inc+1),step,n:inc+1,down,label:(down?'하강 −':'상승 +')+(inc+1)+' · '+fmt(step*(inc+1)*TICK)+' ms'};
+ }
+ const k=w>>13;
+ if(k===5){const n=(w>>7)&63,to=w&15;return {op:'branch',ticks:1,n,to,label:'분기 → PC '+to+(n?' · '+n+'회':' · 무한')};}
+ if(k===6)return {op:'end',ticks:1,zero:!!(w&0x800),label:'종료'+(w&0x800?' · PWM 0':' · PWM 유지')};
+ if(k===7){const wait=(w>>7)&7,send=(w>>1)&7;return {op:'trig',ticks:1,wait,send,label:'트리거'+(send?' · 엔진 '+engineList(send)+'에 보냄':'')+(wait?' · 엔진 '+engineList(wait)+' 기다림':'')};}
+ return {op:'bad'};
+}
+function machine(programs){
+ const es=programs.map((words,i)=>{
+  const cmds=words.map(decode);
+  return {i,cmds,t:0,pc:0,pwm:0,got:0,count:{},segs:[],starts:[0],state:'run',peak:0};
+ });
+ const push=(e,s)=>{
+  const l=e.segs[e.segs.length-1];
+  if(l&&!l.step&&!s.step&&l.from===s.from)l.end=s.end;else e.segs.push(s);
+ };
+ const hold=(e,end)=>push(e,{start:e.t,end,from:e.pwm});
+ const release=(e,now)=>{
+  if(e.state!=='wait'||(e.got&e.mask)!==e.mask)return;
+  e.got&=~e.mask;const end=Math.max(now,e.t)+1;hold(e,end);e.t=end;e.state='run';
+ };
+ function step(e){
+  const c=e.cmds[e.pc],now=e.t,next=(e.pc+1)%16;
+  if(c.op==='bad')throw Error('엔진 '+(e.i+1)+' PC '+e.pc+': 해석할 수 없는 명령입니다.');
+  if(c.op==='trig'){
+   e.pc=next;
+   if(c.wait){e.state='wait';e.mask=c.wait;}else{hold(e,now+1);e.t++;}
+   es.forEach(o=>{if(c.send&(1<<o.i))o.got|=1<<e.i;});
+   es.forEach(o=>release(o,now));return;
+  }
+  if(c.op==='ramp'){
+   const to=Math.max(0,Math.min(255,e.pwm+(c.down?-c.n:c.n)));
+   push(e,{start:now,end:now+c.ticks,from:e.pwm,to,step:c.step});e.pwm=to;
+  }else{
+   if(c.op==='set')e.pwm=c.v;
+   if(c.op==='end'&&c.zero)e.pwm=0;
+   hold(e,now+c.ticks);
+  }
+  e.t=now+c.ticks;e.peak=Math.max(e.peak,e.pwm);e.pc=next;
+  if(c.op==='start'){e.pc=0;e.starts.push(e.t);if(e.starts.length>3)e.starts.shift();}
+  if(c.op==='branch'){
+   const at=(next+15)%16;
+   if(!c.n)e.pc=c.to;
+   else{const left=e.count[at]??c.n;if(left){e.count[at]=left-1;e.pc=c.to;}else delete e.count[at];}
+   if(!c.n||e.pc===0){e.starts.push(e.t);if(e.starts.length>3)e.starts.shift();}
+  }
+  if(c.op==='end')e.state='end';
+ }
+ return {es,until(ticks){
+  for(;;){
+   let e=null;
+   for(const x of es)if(x.state==='run'&&x.t<=ticks&&(!e||x.t<e.t))e=x;
+   if(!e)return;
+   step(e);
+  }
+ }};
+}
+function sampleEngine(sim,i,ms){
+ const t=ms/TICK;sim.until(t+4096);
+ const e=sim.es[i],a=e.segs;let lo=0,hi=a.length-1;
+ while(lo<hi){const mid=(lo+hi+1)>>1;if(a[mid].start<=t+1e-7)lo=mid;else hi=mid-1;}
+ const s=a[lo];
+ if(!s)return e.pwm;
+ if(t>=s.end)return s.step?s.to:s.from;
+ if(!s.step)return s.from;
+ return s.from+Math.sign(s.to-s.from)*Math.min(Math.abs(s.to-s.from),Math.floor((t-s.start)/s.step+1e-8)+1);
+}
+function measure(sim,lead,base,ticks,log){
+ const at=k=>[0,1,2].map(i=>sampleEngine(sim,i,(base+k+.5)*TICK)),lit=v=>v.some(x=>x>0);
+ let on=-1,prev=lit(at(-1));
+ for(let k=0;k<ticks;k++){const now=lit(at(k));if(now&&!prev){on=k;break;}prev=now;}
+ if(on<0)return null;
+ let peak=0,first=0,lastPeak=0,off=ticks,near=0;const vals=[],sum=[0,0,0];
+ for(let k=0;k<ticks;k++){const v=at(on+k);vals.push(v[lead]);v.forEach((x,i)=>sum[i]+=duty(x,log));if(v[lead]>peak){peak=v[lead];first=k;}if(v[lead]===peak)lastPeak=k+1;if(lit(v))off=k+1;}
+ vals.forEach(v=>{if(v>=peak*.9)near++;});
+ const cmds=sim.es[lead].cmds,stop=cmds.findIndex(c=>c.op==='start'),part=cmds.slice(0,stop),add=f=>part.filter(f).reduce((a,c)=>a+c.ticks*TICK,0);
+ const plain=stop>0&&!part.some(c=>c.op==='branch'||c.op==='end')?{wait:add(c=>c.op==='wait'),up:add(c=>c.op==='ramp'&&!c.down),down:add(c=>c.op==='ramp'&&c.down)}:null;
+ return {plain,avg:sum.map(x=>x/ticks),phase:(base+on)*TICK,cycle:ticks*TICK,rise:first*TICK,peak,top:(lastPeak-first)*TICK,fall:(off-lastPeak)*TICK,dark:(ticks-off)*TICK,near:near*TICK};
+}
+const OFF=[233,238,238]; // .stage 배경 #e9eeee와 같은 색
+const glow=(rgb,b)=>'rgb('+rgb.map((x,i)=>Math.round(OFF[i]+(x-OFF[i])*b)).join(', ')+')';
+const hexRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function mixColor(ma){
+ const lin=[ma[0]/.2126,ma[1]*2/.7152,ma[2]*.4/.0722],max=Math.max(...lin);
+ if(!max)return [0,0,0];
+ return lin.map(x=>{x/=max;return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055));});
+}
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n.toFixed(4)).toLocaleString('ko-KR',{maximumFractionDigits:4});
+const TIMES=[0,50,100,150,200,250,300,350,400,450,500,1000,2000,4000,6000,8000];
+const names=['R','G','B','W'],tints=['#e0402a','#128a63','#3b7de0','#b9a565'];
+// ---------- LP5562 기준 ----------
+const REF_DC=[245,77,0];
+const refSim=machine(['40006000 4120E104 4120E104 4120E104 41A0E104 41A0E104 41A0E104','40006000 3F01E082 3F01E082 3F01E082 3F81E082 3F81E082 3F81E082','4000'].map(x=>parseHex(x,'LP5562')));
+refSim.until(60000/TICK);
+const refStarts=refSim.es[0].starts,refInfo=measure(refSim,0,refStarts[refStarts.length-2],refStarts[refStarts.length-1]-refStarts[refStarts.length-2],false);
+const ref={cycle:refInfo.cycle,dc:REF_DC,at:(i,t)=>i>2?0:sampleEngine(refSim,i,refInfo.phase+Math.min(t,refInfo.cycle-.01))};
+// ---------- LP5814 ----------
+const PRESET={dc:[245,77,0,0],eng:[0,1,-1,-1],orders:[[0,1,-1,-1],[2,3,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],pat:[
+ {pwm:[1,64,96,99,96],t:[0,11,10,1,1,0],pt:1},
+ {pwm:[96,64,0,0,0],t:[0,10,11,0,0,10],pt:1},
+ {pwm:[2,4,4,6,6],t:[10,1,10,1,9,0],pt:1},
+ {pwm:[4,2,2,0,0],t:[10,1,10,1,9,10],pt:1}]};
+// 시간은 예시: 0 유지 0.5초, 상승 1초, 최대 유지 0.5초, 하강 1초
+const OLD={dc:[245,77,0,0],eng:[0,1,-1,-1],orders:[[0,-1,-1,-1],[1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],pat:[
+ {pwm:[0,0,99,99,0],t:[0,10,11,10,11,0],pt:1},{pwm:[0,0,6,6,0],t:[0,10,11,10,11,0],pt:1},
+ {pwm:[0,0,0,0,0],t:[0,0,0,0,0,0],pt:0},{pwm:[0,0,0,0,0],t:[0,0,0,0,0,0],pt:0}]};
+let cfg=null,dev=null,elapsed=0,running=false,last=0;
+function track(orders,pat){
+ const list=[];const add=(ms,a,b)=>{if(ms)list.push({ms,a,b});};
+ for(const o of orders){
+  if(o<0)continue;
+  const p=pat[o],w=p.pwm,t=p.t.map(k=>TIMES[k]);
+  add(t[0],w[0],w[0]);
+  const body=()=>{for(let k=0;k<4;k++)add(t[k+1],w[k],w[k+1]);};
+  if(p.pt===15){const from=list.length;body();const loop=list.slice(from);return {pre:list.slice(0,from),loop,total:loop.reduce((s,x)=>s+x.ms,0)};}
+  for(let n=0;n<p.pt;n++)body();
+  add(t[5],w[4],w[4]);
+ }
+ return {pre:[],loop:list,total:list.reduce((s,x)=>s+x.ms,0)};
+}
+function trackAt(tr,t){
+ for(const s of tr.pre){if(t<s.ms)return Math.round(s.a+(s.b-s.a)*t/s.ms);t-=s.ms;}
+ if(!tr.total)return 0;
+ t%=tr.total;
+ for(const s of tr.loop){if(t<s.ms-1e-7)return Math.round(s.a+(s.b-s.a)*t/s.ms);t-=s.ms;}
+ return tr.loop[tr.loop.length-1].b;
+}
+function build(c){
+ const tracks=c.orders.map(o=>track(o,c.pat)),warn=[];
+ const used=[0,1,2].filter(i=>c.eng[i]>=0&&c.dc[i]>0&&tracks[c.eng[i]].loop.some(s=>s.a||s.b));
+ names.forEach((n,i)=>{if(c.eng[i]>=0&&!tracks[c.eng[i]].total)warn.push(n+' 채널의 엔진 '+c.eng[i]+'에 실행할 시간이 없습니다.');});
+ const totals=[...new Set(used.map(i=>tracks[c.eng[i]].total))];
+ if(totals.length>1)warn.push('엔진마다 한 바퀴 시간이 다릅니다('+totals.map(x=>x/1000+'초').join(', ')+'). LP5814에는 엔진끼리 맞추는 기능이 없어 시간이 갈수록 색이 어긋납니다.');
+ const cycle=totals.length?Math.max(...totals):3600;
+ const pre=Math.max(0,...tracks.map(t=>t.pre.reduce((s,x)=>s+x.ms,0)));
+ const raw=(i,t)=>c.eng[i]<0?0:trackAt(tracks[c.eng[i]],t),lit=t=>used.some(i=>raw(i,t)>0);
+ let phase=pre;for(let t=0;t<cycle;t++)if(lit(pre+t)&&!lit(pre+(t-1+cycle)%cycle)){phase=pre+t;for(let k=0;k<100&&lit(pre+(phase-pre-.01+cycle)%cycle);k++)phase-=.01;break;}
+ return {cycle,dc:c.dc,warn,at:(i,t)=>raw(i,phase+Math.min(t,cycle-.01))};
+}
+function stats(d){
+ const N=Math.round(d.cycle/.5),v=[[],[],[]];let off=0;
+ for(let k=0;k<N;k++){const a=[0,1,2].map(i=>d.at(i,(k+.25)*.5));a.forEach((x,i)=>v[i].push(x));if(a.some(x=>x))off=k+1;}
+ const peak=v.map(a=>a.reduce((m,x)=>Math.max(m,x),0)),lead=peak[0]*d.dc[0]>=peak[1]*d.dc[1]?0:1,first=v[lead].indexOf(peak[lead]),lastP=v[lead].lastIndexOf(peak[lead])+1,step=d.cycle/N;
+ return {v,peak,mean:v.map(a=>a.reduce((s,x)=>s+x,0)/N),rise:first*step,top:(lastP-first)*step,fall:(off-lastP)*step,dark:(N-off)*step,steps:v[1].filter((x,i,a)=>!i||x!==a[i-1])};
+}
+const refStats=stats(ref),ma=(d,s,i,x)=>d.dc[i]/10*x/255;
+const PWR=(d,t)=>[0,1,2].map(i=>d.dc[i]/10*d.at(i,t)/255),refPeak=ma(ref,refStats,0,refStats.peak[0]);
+// ---------- 화면 ----------
+const opt=(v,t,s)=>'<option value="'+v+'"'+(v===s?' selected':'')+'>'+t+'</option>';
+const tsel=(id,s)=>'<select id="'+id+'">'+TIMES.map((t,k)=>opt(k,t/1000+'초',s)).join('')+'</select>';
+function controls(c){
+ $('channels').innerHTML=names.map((n,i)=>'<div class="box ch" style="--c:'+tints[i]+'"><b>'+n+' · OUT'+i+'</b><label>전류 레지스터 (0~255)<input id="dc'+i+'" type="number" min="0" max="255" step="1" value="'+c.dc[i]+'"></label><div id="ma'+i+'" class="muted"></div><label>엔진<select id="eng'+i+'">'+opt(-1,'끔',c.eng[i])+[0,1,2,3].map(k=>opt(k,'엔진 '+k,c.eng[i])).join('')+'</select></label></div>').join('');
+ $('engines').innerHTML=c.orders.map((o,e)=>'<div class="box"><b>엔진 '+e+'</b>'+o.map((p,k)=>'<label>'+(k+1)+'번째<select id="ord'+e+k+'">'+opt(-1,'건너뜀',p)+[0,1,2,3].map(x=>opt(x,'패턴 '+x,p)).join('')+'</select></label>').join('')+'<div id="tot'+e+'" class="muted"></div></div>').join('');
+ $('patterns').innerHTML=c.pat.map((p,n)=>'<div class="box"><b>패턴 '+n+'</b><div class="pts">'+p.pwm.map((v,k)=>'<label>PWM'+k+'<input id="pw'+n+k+'" type="number" min="0" max="255" step="1" value="'+v+'"></label>').join('')+'</div><div class="tms">'+['시작 대기','구간0','구간1','구간2','구간3','끝 대기'].map((t,k)=>'<label>'+t+tsel('tm'+n+k,p.t[k])+'</label>').join('')+'</div><label style="margin-top:8px">구간 반복<select id="pt'+n+'">'+Array.from({length:16},(_,k)=>opt(k,k===15?'무한':k+'회',p.pt)).join('')+'</select></label></div>').join('');
+}
+function read(){
+ const num=id=>{const e=$(id);if(e.value.trim()===''||!e.checkValidity())throw Error('0~255 정수를 넣어 주세요.');return +e.value;};
+ return {dc:names.map((_,i)=>num('dc'+i)),eng:names.map((_,i)=>+$('eng'+i).value),orders:[0,1,2,3].map(e=>[0,1,2,3].map(k=>+$('ord'+e+k).value)),pat:[0,1,2,3].map(n=>({pwm:[0,1,2,3,4].map(k=>num('pw'+n+k)),t:[0,1,2,3,4,5].map(k=>+$('tm'+n+k).value),pt:+$('pt'+n).value}))};
+}
+function writes(c){
+ const w=[],add=(r,v,t)=>w.push({r,v,t}),on=names.map((_,i)=>c.eng[i]>=0?1:0),bits=on.reduce((s,x,i)=>s|x<<i,0);
+ add(0x00,1,'칩 켜기 (전원 후 약 1 ms 뒤)');add(0x01,0,'최대 전류 25.5 mA');
+ names.forEach((n,i)=>add(0x14+i,c.dc[i],n+' 전류 '+fmt(c.dc[i]/10)+' mA'));
+ add(0x02,bits,'사용할 출력 켜기');add(0x03,0,'수동 페이드 끔');add(0x04,bits,'자동 애니메이션, 선형 밝기');
+ add(0x05,c.eng.reduce((s,e,i)=>s|Math.max(0,e)<<(i*2),0),'채널별 엔진 선택');add(0x0F,0x55,'UPDATE: 위 설정 적용');
+ add(0x11,0xAA,'STOP: 실행 중이면 패턴 레지스터가 잠기므로 먼저 정지');
+ c.orders.forEach((o,e)=>add(0x06+e,o.reduce((s,p,k)=>s|Math.max(0,p)<<(k*2),0),'엔진 '+e+' 패턴 순서'));
+ const en=e=>c.orders[e].reduce((s,p,k)=>s|(p>=0?1:0)<<k,0);
+ add(0x0A,en(0)|en(1)<<4,'엔진 0·1 순서 사용');add(0x0B,en(2)|en(3)<<4,'엔진 2·3 순서 사용');
+ add(0x0C,[0,1,2,3].reduce((s,e)=>s|(en(e)?3:0)<<(e*2),0),'사용 엔진 무한 반복');
+ c.pat.forEach((p,n)=>{const b=0x1C+n*9,s=k=>TIMES[p.t[k]]/1000+'초';
+  add(b,p.t[0]<<4|p.t[5],'패턴'+n+' 대기: 시작 '+s(0)+' / 끝 '+s(5));add(b+1,p.pt,'패턴'+n+' 구간 반복 '+(p.pt===15?'무한':p.pt+'회'));
+  p.pwm.forEach((v,k)=>add(b+2+k,v,'패턴'+n+' PWM'+k+' = '+v));
+  add(b+7,p.t[2]<<4|p.t[1],'패턴'+n+' 구간1 '+s(2)+' / 구간0 '+s(1));add(b+8,p.t[4]<<4|p.t[3],'패턴'+n+' 구간3 '+s(4)+' / 구간2 '+s(3));});
+ add(0x10,0xFF,'START');return w;
+}
+function chart(id,i,max,color){
+ const L=44,R=965,T=12,B=160,span=Math.max(ref.cycle,dev.cycle);let s='';
+ for(let k=0;k<=4;k++){const y=B-(B-T)*k/4;s+='<line x1="'+L+'" x2="'+R+'" y1="'+y+'" y2="'+y+'" stroke="#dce5e7"/><text x="38" y="'+(y+4)+'" text-anchor="end">'+fmt(max*k/4)+'</text><text x="'+(L+(R-L)*k/4)+'" y="180" text-anchor="middle">'+(span*k/4000).toFixed(2)+'초</text>';}
+ for(const [d,c,w,dash] of [[ref,'#9fb1b5',5,''],[dev,color,2.5,'8 5']]){
+  let p='',prev=null;for(let k=0;k<=1800;k++){const t=span*k/1800;if(t>=d.cycle)break;const x=(L+(R-L)*k/1800).toFixed(1),y=(B-(B-T)*Math.min(max,d.at(i,t))/max).toFixed(1);if(prev!==null&&prev!==y)p+=x+','+prev+' ';p+=x+','+y+' ';prev=y;}
+  s+='<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+' points="'+p+'"/>';
+ }
+ $(id).innerHTML=s;
+}
+function refresh(){
+ try{
+  cfg=read();dev=build(cfg);const a=refStats,b=stats(dev),sec=x=>(x/1000).toFixed(3)+'초';
+  $('error').textContent=dev.warn.join(' ');$('error').hidden=!dev.warn.length;
+  names.forEach((_,i)=>$('ma'+i).textContent=fmt(cfg.dc[i]/10)+' mA');
+  cfg.orders.forEach((o,e)=>{const t=track(o,cfg.pat).total;$('tot'+e).textContent=t?'한 바퀴 '+sec(t):'사용 안 함';});
+  let mx=[0,0],same=[0,0];const n=Math.min(a.v[0].length,b.v[0].length);
+  for(let i=0;i<2;i++){for(let k=0;k<n;k++){const d=Math.abs(a.v[i][k]-b.v[i][k]);mx[i]=Math.max(mx[i],d);if(!d)same[i]++;}}
+  const pct=(x,y)=>x?((y-x)/x*100>=0?'+':'')+((y-x)/x*100).toFixed(2)+'%':'—',dt=(x,y)=>(y-x>=0?'+':'')+Math.round(y-x)+' ms';
+  const avg=(d,s,i,v)=>ma(d,s,i,v).toFixed(3)+' mA';
+  $('cmp').innerHTML=[['한 사이클',sec(ref.cycle),sec(dev.cycle),dt(ref.cycle,dev.cycle)+' ('+pct(ref.cycle,dev.cycle)+')'],['밝아짐',sec(a.rise),sec(b.rise),dt(a.rise,b.rise)],['피크 유지',sec(a.top),sec(b.top),dt(a.top,b.top)],['어두워짐',sec(a.fall),sec(b.fall),dt(a.fall,b.fall)],['꺼져 있음',sec(a.dark),sec(b.dark),dt(a.dark,b.dark)],
+   ['R 최대 PWM',a.peak[0]+'/255',b.peak[0]+'/255',b.peak[0]-a.peak[0]],['R 평균 전류 (피크)',avg(ref,a,0,a.peak[0]),avg(dev,b,0,b.peak[0]),pct(ma(ref,a,0,a.peak[0]),ma(dev,b,0,b.peak[0]))],['R 평균 전류 (한 사이클)',avg(ref,a,0,a.mean[0]),avg(dev,b,0,b.mean[0]),pct(ma(ref,a,0,a.mean[0]),ma(dev,b,0,b.mean[0]))],
+   ['G 최대 PWM',a.peak[1]+'/255',b.peak[1]+'/255',b.peak[1]-a.peak[1]],['G 평균 전류 (한 사이클)',avg(ref,a,1,a.mean[1]),avg(dev,b,1,b.mean[1]),pct(ma(ref,a,1,a.mean[1]),ma(dev,b,1,b.mean[1]))],
+   ['순간 PWM 차이 (최대)','기준','R '+mx[0]+' · G '+mx[1],'G는 '+(100*same[1]/n).toFixed(1)+'% 시간 동안 동일'],['PWM 주파수','256 Hz','23 kHz','칩 고정값']].map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+  chart('chartR',0,Math.max(120,Math.ceil(b.peak[0]/20)*20),'#e0402a');chart('chartG',1,Math.max(8,Math.ceil(b.peak[1]/4)*4),'#128a63');
+  const w=writes(cfg);
+  $('regs').textContent='I2C 주소 0x2C (LP5814IYCHR만 0x2E)\n'+w.map(x=>hx(x.r)+'h ← '+hx(x.v)+'  '+x.t).join('\n');
+  $('ccode').textContent='// LP5814, 7비트 I2C 주소 0x2C\nstatic const uint8_t lp5814_breathing[][2] = {\n'+w.map(x=>'    {0x'+hx(x.r)+', 0x'+hx(x.v)+'}, // '+x.t).join('\n')+'\n};';
+  elapsed=0;paint();$('play').disabled=false;
+ }catch(e){running=false;dev=null;$('play').textContent='재생';$('play').disabled=true;$('error').textContent=e.message;$('error').hidden=false;}
+}
+function lamp(id,val,d,t){
+ const p=PWR(d,t),rel=Math.min(1,Math.max(...p)/refPeak),rgb=mixColor(p),soft=rel**(1/1.5);
+ $(id).style.background=glow(rgb,soft);$(id).style.boxShadow='0 0 '+(8+soft*56).toFixed(1)+'px rgba('+rgb+','+(soft*.75).toFixed(3)+')';
+ $(val).innerHTML='R PWM '+d.at(0,t)+' · '+p[0].toFixed(2)+' mA<br>G PWM '+d.at(1,t)+' · '+p[1].toFixed(3)+' mA';
+}
+const span=()=>Math.max(ref.cycle,dev.cycle);
+function paint(){if(!dev)return;lamp('lampA','valA',ref,elapsed);lamp('lampB','valB',dev,elapsed);$('time').textContent=(elapsed/1000).toFixed(3)+' / '+(span()/1000).toFixed(3)+' s';$('seek').value=100*elapsed/span();}
+function frame(now){if(running&&dev){elapsed+=now-last;if(elapsed>=span()){if($('loop').checked)elapsed%=span();else{elapsed=span();running=false;$('play').textContent='다시 재생';}}paint();}last=now;requestAnimationFrame(frame);}
+$('play').onclick=()=>{if(!dev)return;if(!running&&elapsed>=span())elapsed=0;running=!running;$('play').textContent=running?'일시정지':'재생';last=performance.now();};
+$('reset').onclick=()=>{running=false;elapsed=0;$('play').textContent='재생';paint();};
+$('seek').oninput=()=>{running=false;$('play').textContent='재생';elapsed=span()*$('seek').value/100;paint();};
+$('controls').addEventListener('change',refresh);
+const load=(p,b)=>{const was=running;controls(p);refresh();['preset','preset2'].forEach(x=>$(x).className=x===b?'primary':'');running=was;last=performance.now();};
+$('preset').onclick=()=>load(PRESET,'preset');$('preset2').onclick=()=>load(OLD,'preset2');
+controls(PRESET);refresh();requestAnimationFrame(frame);
+</script></body></html>
